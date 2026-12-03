@@ -21,7 +21,7 @@
   "nodes": [
     {"id": "item", "pos": [10.6, 12.02, 3.6], "slot": {"slot": "item[0]", "ghost": ["minecraft:diamond_sword", "minecraft:book"], "size": 4.6, "item_size": 4.2, "count_facing": "camera"}},
     {"id": "lapis", "pos": [4.6, 12.02, 3.6], "slot": {"slot": "lapis[0]", "ghost": ["minecraft:lapis_lazuli"], "size": 3.6, "item_size": 3.2, "count_facing": "camera"}},
-    {"id": "book_rune", "pos": [1.8, 12.12, 6.2], "rotation": [-90, 180, 0], "scale": 0.22, "hidden": true, "visual": {"item": "minecraft:book", "anchor": [8, 8, 8], "tint": "#73F3E6C8"}, "collider": {"from": [-1.8, -0.2, -1.8], "to": [1.8, 0.6, 1.8]}},
+    {"id": "book_rune", "pos": [1.8, 12.12, 6.2], "rotation": [-90, 180, 0], "scale": 0.2, "hidden": true, "visual": {"item": "minecraft:book", "anchor": [8, 8, 8], "tint": "#73F3E6C8"}, "collider": {"from": [-8, -0.4, -8], "to": [8, 0.8, 8]}},
     {"id": "offer_0", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
     {"id": "offer_1", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
     {"id": "offer_2", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},

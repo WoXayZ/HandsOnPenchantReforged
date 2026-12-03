@@ -16,7 +16,6 @@ import com.pockyl.diegesis.api.scene.Visual;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +35,6 @@ public final class EnchantingBehavior implements StationBehavior {
     private static final int GRAY = 0xFFB7B7B7;
     private static final int GHOST_BOOK = 0x73F3E6C8;
     private static final float OFFER_SCALE = 0.22f;
-    private static final float BOOK_SCALE = 0.22f;
     /** Lapis sits at [4.6, 12.02, 3.6]. The ghost book lies on the cloth past it. */
     private static final float BOOK_SHIFT_X = -2.8f;
     private static final float BOOK_SHIFT_Z = 2.6f;
@@ -97,24 +95,25 @@ public final class EnchantingBehavior implements StationBehavior {
             if (menu.isEnchanting() || menu.isDisenchanting()) {
                 var minecraft = Minecraft.getInstance();
                 boolean creative = minecraft.player != null && minecraft.player.isCreative();
-                var registries = minecraft.level == null ? null : minecraft.level.registryAccess();
                 boolean disenchanting = menu.isDisenchanting();
                 ItemStack stack = disenchanting ? menu.getIngredientStack() : menu.getEnchantingStack();
-                for (Holder<Enchantment> enchantment : menu.getDisplayedEnchantments()) {
+                for (Enchantment enchantment : menu.getDisplayedEnchantments()) {
                     if (!disenchanting && PenchantmentHelper.hasEnchantment(menu.getEnchantingStack(), enchantment)) continue;
-                    var incompatible = incompatible(stack, enchantment, registries);
+                    var incompatible = incompatible(stack, enchantment);
                     boolean unknown = !creative && !disenchanting && !menu.isAvailable(enchantment);
                     locked.add(unknown);
                     tips.add(unknown ? hiddenName(enchantment) : null);
+                    Runnable click = () -> menu.clientSelect(enchantment);
                     rules.add(disenchanting
-                            ? new EnchantmentSlotWidget(0, 0, enchantment, incompatible, !PenchantmentHelper.hasEnchantment(menu.getIngredientStack(), enchantment), creative || PenchantmentHelper.getBookRequirement(enchantment) <= menu.getBookCount())
+                            ? new EnchantmentSlotWidget(0, 0, enchantment, incompatible, !PenchantmentHelper.hasEnchantment(menu.getIngredientStack(), enchantment), creative || PenchantmentHelper.getBookRequirement(enchantment) <= menu.getBookCount(), click)
                             : new EnchantmentSlotWidget(0, 0, enchantment, incompatible,
-                                    registries != null && PenchantmentHelper.canEnchant(stack, enchantment, registries),
+                                    PenchantmentHelper.canEnchant(stack, enchantment),
                                     PenchantmentHelper.hasEnchantment(stack, enchantment),
                                     creative || !menu.getIngredientStack().isEmpty(),
                                     creative || PenchantmentHelper.getBookRequirement(enchantment) <= menu.getBookCount(),
                                     creative || PenchantmentHelper.getXpLevelCost(enchantment) <= menu.getPlayerXp(),
-                                    creative || menu.isAvailable(enchantment)));
+                                    creative || menu.isAvailable(enchantment),
+                                    click));
                     if (rules.size() == OFFERS) break;
                 }
             }
@@ -148,8 +147,6 @@ public final class EnchantingBehavior implements StationBehavior {
             boolean marker = grindstone(view, menu) && ingredient.isEmpty();
             book.setVisible(marker);
             if (marker) {
-                book.scaleTo(BOOK_SCALE, 0.0f);
-                book.rotateTo(-90.0f, 180.0f, 0.0f, 0.0f);
                 book.setTint(GHOST_BOOK);
                 book.setTooltip(Component.translatable("handsonpenchant.book_slot"));
             }
@@ -174,8 +171,8 @@ public final class EnchantingBehavior implements StationBehavior {
         return view.menu() != null && view.menu().handle() instanceof PenchantmentMenu penchant ? penchant : null;
     }
 
-    private static Component hiddenName(Holder<Enchantment> enchantment) {
-        String name = enchantment.value().description().getString();
+    private static Component hiddenName(Enchantment enchantment) {
+        String name = Component.translatable(enchantment.getDescriptionId()).getString();
         String shown = name.substring(0, name.length() * 2 / 3).trim();
         return Component.literal(shown).withStyle(ChatFormatting.GRAY)
                 .append(Component.translatable("widget.penchant.enchantment_slot.tooltip.name_locked"))
@@ -195,16 +192,21 @@ public final class EnchantingBehavior implements StationBehavior {
     private static int fingerprint(PenchantmentMenu menu) {
         int value = menu.getBookCount() * 31 + menu.getPlayerXp();
         value = value * 31 + (menu.isDisenchanting() ? 1 : 0);
-        value = value * 31 + ItemStack.hashItemAndComponents(menu.getEnchantingStack());
-        value = value * 31 + ItemStack.hashItemAndComponents(menu.getIngredientStack());
-        for (Holder<Enchantment> enchantment : menu.getDisplayedEnchantments()) value = value * 31 + System.identityHashCode(enchantment);
+        value = value * 31 + stackKey(menu.getEnchantingStack());
+        value = value * 31 + stackKey(menu.getIngredientStack());
+        for (Enchantment enchantment : menu.getDisplayedEnchantments()) value = value * 31 + System.identityHashCode(enchantment);
         return value;
     }
 
-    private static List<Holder<Enchantment>> incompatible(ItemStack stack, Holder<Enchantment> enchantment, net.minecraft.core.HolderLookup.Provider registries) {
-        if (registries == null || PenchantmentHelper.hasEnchantment(stack, enchantment)) return List.of();
+    private static int stackKey(ItemStack stack) {
+        var tag = stack.getTag();
+        return stack.getItem().hashCode() * 31 + (tag == null ? 0 : tag.hashCode());
+    }
+
+    private static List<Enchantment> incompatible(ItemStack stack, Enchantment enchantment) {
+        if (PenchantmentHelper.hasEnchantment(stack, enchantment)) return List.of();
         return PenchantmentHelper.getEnchantments(stack).keySet().stream()
-                .filter(other -> !PenchantmentHelper.areCompatible(enchantment, other, stack, registries))
+                .filter(other -> !PenchantmentHelper.areCompatible(enchantment, other, stack))
                 .toList();
     }
 

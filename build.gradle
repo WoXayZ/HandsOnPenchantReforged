@@ -1,6 +1,8 @@
 plugins {
-    id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = "${minecraft_version}-${mod_version}"
@@ -10,72 +12,143 @@ base {
     archivesName = "${mod_id}-${mod_loader}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-sourceSets {
-    client {
-        compileClasspath += sourceSets.main.output
-        compileClasspath += sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.output
-        runtimeClasspath += sourceSets.main.runtimeClasspath
+sourceSets.main.java.srcDir 'src/client/java'
+sourceSets.main.resources.srcDir 'src/client/resources'
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run-1.20.1')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
     }
 }
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+def publishLocal = { String group, String artifact, String ver, File jar ->
+    def dir = file("build/local-maven/${group.replace('.', '/')}/${artifact}/${ver}")
+    dir.mkdirs()
+    def dest = new File(dir, "${artifact}-${ver}.jar")
+    if (!dest.exists() || dest.length() != jar.length()) {
+        java.nio.file.Files.copy(jar.toPath(), dest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+    def pom = new File(dir, "${artifact}-${ver}.pom")
+    if (!pom.exists()) {
+        pom.text = """<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>${group}</groupId>
+  <artifactId>${artifact}</artifactId>
+  <version>${ver}</version>
+</project>
+"""
+    }
+}
+
+publishLocal("archives.tater", "penchant-forge", penchant_version.toString(), file("libs/penchant-forge-${penchant_version}.jar"))
+publishLocal("com.pockyl", "diegesis", diegesis_version.toString(), file("libs/diegesis-forge-${minecraft_version}-${diegesis_version}.jar"))
+publishLocal("com.pockyl", "handson-vanilla", handson_vanilla_version.toString(), file("libs/handson_vanilla-forge-${minecraft_version}-${handson_vanilla_version}.jar"))
 
 repositories {
     mavenCentral()
     maven { url = 'https://maven.blamejared.com' }
-}
-
-neoForge {
-    version = project.neo_version
-
-    runs {
-        client { client() }
-        server {
-            server()
-            programArgument '--nogui'
-        }
-        configureEach {
-            logLevel = org.slf4j.event.Level.INFO
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-            sourceSet(sourceSets.client)
-        }
-    }
-}
-
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
+    maven { url = uri("build/local-maven") }
 }
 
 dependencies {
-    compileOnly files("libs/diegesis-neoforge-1.21.1-1.0.0-beta.21.jar")
-    localRuntime files("libs/diegesis-neoforge-1.21.1-1.0.0-beta.21.jar")
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // fg.deobf turns the public jars into the names the dev game uses.
+    compileOnly fg.deobf("archives.tater:penchant-forge:${penchant_version}")
+    runtimeOnly fg.deobf("archives.tater:penchant-forge:${penchant_version}")
+    compileOnly fg.deobf("com.pockyl:diegesis:${diegesis_version}")
+    runtimeOnly fg.deobf("com.pockyl:diegesis:${diegesis_version}")
+
     // Dev runtime only, so the enchanting table can be tried with Hands-On Vanilla installed.
-    localRuntime files("libs/handson_vanilla-neoforge-1.21.1-1.2.7.jar")
+    runtimeOnly fg.deobf("com.pockyl:handson-vanilla:${handson_vanilla_version}")
 
-    compileOnly files("libs/penchant-neoforge-${penchant_version}.jar")
-    localRuntime files("libs/penchant-neoforge-${penchant_version}.jar")
+    runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}")
+    runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+}
 
-    localRuntime("vazkii.patchouli:Patchouli:${patchouli_version}") { transitive = false }
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            penchant_version       : penchant_version,
+            diegesis_version       : diegesis_version,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
 
-    // Dev runtime only. Not a dependency of this mod.
-    localRuntime("mezz.jei:jei-1.21.1-neoforge:${jei_version}")
+tasks.named('compileJava').configure {
+    doLast {
+        copy {
+            from layout.buildDirectory.file('tmp/compileJava/compileJava-refmap.json')
+            into layout.buildDirectory.dir('resources/main')
+            rename { "${mod_id}.refmap.json" }
+        }
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('LICENSE') {
+        rename { 'LICENSE_handsonpenchant' }
+    }
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : mod_authors,
+                'MixinConfigs'          : "${mod_id}.mixins.json",
+        ])
+    }
+    finalizedBy 'reobfJar'
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
-}
-
-tasks.named('jar') {
-    from sourceSets.client.output
-    from('LICENSE') {
-        rename { 'LICENSE_handsonpenchant' }
-    }
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
