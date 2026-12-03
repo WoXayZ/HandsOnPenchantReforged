@@ -1,0 +1,81 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-${mod_loader}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    client {
+        compileClasspath += sourceSets.main.output
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.blamejared.com' }
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.client)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    compileOnly files("libs/diegesis-neoforge-1.21.1-1.0.0-beta.21.jar")
+    localRuntime files("libs/diegesis-neoforge-1.21.1-1.0.0-beta.21.jar")
+    // Dev runtime only, so the enchanting table can be tried with Hands-On Vanilla installed.
+    localRuntime files("libs/handson_vanilla-neoforge-1.21.1-1.2.7.jar")
+
+    compileOnly files("libs/penchant-neoforge-${penchant_version}.jar")
+    localRuntime files("libs/penchant-neoforge-${penchant_version}.jar")
+
+    localRuntime("vazkii.patchouli:Patchouli:${patchouli_version}") { transitive = false }
+
+    // Dev runtime only. Not a dependency of this mod.
+    localRuntime("mezz.jei:jei-1.21.1-neoforge:${jei_version}")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('jar') {
+    from sourceSets.client.output
+    from('LICENSE') {
+        rename { 'LICENSE_handsonpenchant' }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

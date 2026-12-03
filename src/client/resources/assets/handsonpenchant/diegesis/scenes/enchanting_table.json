@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
+  "work_plane": 12,
+  "idle_visible": false,
+  "camera": {
+    "position": [8, 37.5, -9.5],
+    "target": [8, 15, 8],
+    "fov": 40,
+    "interactive_at": 0.6
+  },
+  "interface": {
+    "hide_player": true,
+    "inventory_panel": false,
+    "highlight_color": "#26FFFFFF"
+  },
+  "inventory_drawer": {
+    "layout": "hotbar",
+    "always_open": true,
+    "carry_size": 2.6
+  },
+  "nodes": [
+    {"id": "item", "pos": [10.6, 12.02, 3.6], "slot": {"slot": "item[0]", "ghost": ["minecraft:diamond_sword", "minecraft:book"], "size": 4.6, "item_size": 4.2, "count_facing": "camera"}},
+    {"id": "lapis", "pos": [4.6, 12.02, 3.6], "slot": {"slot": "lapis[0]", "ghost": ["minecraft:lapis_lazuli"], "size": 3.6, "item_size": 3.2, "count_facing": "camera"}},
+    {"id": "book_rune", "pos": [1.8, 12.12, 6.2], "rotation": [-90, 180, 0], "scale": 0.22, "hidden": true, "visual": {"item": "minecraft:book", "anchor": [8, 8, 8], "tint": "#73F3E6C8"}, "collider": {"from": [-1.8, -0.2, -1.8], "to": [1.8, 0.6, 1.8]}},
+    {"id": "offer_0", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_1", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_2", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_3", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_4", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_5", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_6", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_7", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_8", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_9", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_10", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}},
+    {"id": "offer_11", "pos": [8, 17.2, 8], "hidden": true, "visual": {"item": "minecraft:enchanted_book", "anchor": [8, 8, 8]}, "collider": {"from": [-1.6, -1.6, -1.6], "to": [1.6, 1.6, 1.6]}}
+  ]
+}

@@ -1,0 +1,44 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="handsonpenchant"
+version="1.0"
+displayName="Hands-On Penchant Reforged"
+authors="WoXayZ"
+description='''Penchant's enchanting table, worked by hand through Diegesis.'''
+logoFile="handsonpenchant_logo.png"
+# Client-side only. A server only needs Penchant, not this mod.
+displayTest="IGNORE_ALL_VERSION"
+
+[[mixins]]
+config="handsonpenchant.mixins.json"
+
+[[dependencies.handsonpenchant]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.253,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.handsonpenchant]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.handsonpenchant]]
+modId="diegesis"
+type="required"
+versionRange="[1.0.0-beta.21,)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.handsonpenchant]]
+modId="penchant"
+type="required"
+versionRange="[1.21.1-1.9,)"
+ordering="AFTER"
+side="BOTH"
