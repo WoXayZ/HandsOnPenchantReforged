@@ -13,20 +13,20 @@ import com.pockyl.diegesis.api.station.StationType;
 
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-@EventBusSubscriber(modid = HandsOnPenchant.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@Mod(value = HandsOnPenchant.MOD_ID, dist = Dist.CLIENT)
 public final class HandsOnPenchantClient {
     public static final String ITEM = "item";
     public static final String LAPIS = "lapis";
 
-    private HandsOnPenchantClient() {
+    public HandsOnPenchantClient(IEventBus modBus) {
+        modBus.addListener(HandsOnPenchantClient::setup);
     }
 
-    @SubscribeEvent
-    public static void setup(FMLClientSetupEvent event) {
+    private static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(HandsOnPenchantClient::register);
     }
 

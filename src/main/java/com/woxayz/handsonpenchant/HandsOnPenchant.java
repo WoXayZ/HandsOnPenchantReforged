@@ -3,7 +3,7 @@ package com.woxayz.handsonpenchant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.common.Mod;
 
 @Mod(HandsOnPenchant.MOD_ID)
@@ -15,7 +15,7 @@ public class HandsOnPenchant {
         LOGGER.info("Hands-On Penchant Reforged is present");
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

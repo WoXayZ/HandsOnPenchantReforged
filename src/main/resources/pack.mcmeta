@@ -1,6 +1,7 @@
 {
   "pack": {
     "description": "Hands-On Penchant Reforged",
-    "pack_format": 34
+    "min_format": [101, 1],
+    "max_format": [101, 1]
   }
 }

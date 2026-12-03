@@ -5,7 +5,10 @@ import java.util.List;
 
 import archives.tater.penchant.client.gui.widget.EnchantmentSlotWidget;
 import archives.tater.penchant.menu.PenchantmentMenu;
+import archives.tater.penchant.network.EnchantPayload;
 import archives.tater.penchant.util.PenchantmentHelper;
+
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import com.pockyl.diegesis.api.client.NodeView;
 import com.pockyl.diegesis.api.client.ScreenOverlay;
@@ -16,9 +19,10 @@ import com.pockyl.diegesis.api.scene.Visual;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -36,7 +40,6 @@ public final class EnchantingBehavior implements StationBehavior {
     private static final int GRAY = 0xFFB7B7B7;
     private static final int GHOST_BOOK = 0x73F3E6C8;
     private static final float OFFER_SCALE = 0.22f;
-    private static final float BOOK_SCALE = 0.22f;
     /** Lapis sits at [4.6, 12.02, 3.6]. The ghost book lies on the cloth past it. */
     private static final float BOOK_SHIFT_X = -2.8f;
     private static final float BOOK_SHIFT_Z = 2.6f;
@@ -44,6 +47,7 @@ public final class EnchantingBehavior implements StationBehavior {
     private static final Visual PLAIN_BOOK = Visual.ofItem(Items.BOOK).withAnchor(new Vector3f(8.0f, 8.0f, 8.0f));
 
     private final List<EnchantmentSlotWidget> rules = new ArrayList<>();
+    private final List<Holder<Enchantment>> chosen = new ArrayList<>();
     private final List<Boolean> locked = new ArrayList<>();
     private final List<Component> tips = new ArrayList<>();
     private int fingerprint = Integer.MIN_VALUE;
@@ -92,6 +96,7 @@ public final class EnchantingBehavior implements StationBehavior {
         if (next != fingerprint) {
             fingerprint = next;
             rules.clear();
+            chosen.clear();
             locked.clear();
             tips.clear();
             if (menu.isEnchanting() || menu.isDisenchanting()) {
@@ -106,6 +111,7 @@ public final class EnchantingBehavior implements StationBehavior {
                     boolean unknown = !creative && !disenchanting && !menu.isAvailable(enchantment);
                     locked.add(unknown);
                     tips.add(unknown ? hiddenName(enchantment) : null);
+                    chosen.add(enchantment);
                     rules.add(disenchanting
                             ? new EnchantmentSlotWidget(0, 0, enchantment, incompatible, !PenchantmentHelper.hasEnchantment(menu.getIngredientStack(), enchantment), creative || PenchantmentHelper.getBookRequirement(enchantment) <= menu.getBookCount())
                             : new EnchantmentSlotWidget(0, 0, enchantment, incompatible,
@@ -148,8 +154,6 @@ public final class EnchantingBehavior implements StationBehavior {
             boolean marker = grindstone(view, menu) && ingredient.isEmpty();
             book.setVisible(marker);
             if (marker) {
-                book.scaleTo(BOOK_SCALE, 0.0f);
-                book.rotateTo(-90.0f, 180.0f, 0.0f, 0.0f);
                 book.setTint(GHOST_BOOK);
                 book.setTooltip(Component.translatable("handsonpenchant.book_slot"));
             }
@@ -158,11 +162,12 @@ public final class EnchantingBehavior implements StationBehavior {
 
     private void press(int offer) {
         if (offer < 0 || offer >= rules.size() || !rules.get(offer).active) return;
-        rules.get(offer).onPress();
+        ClientPacketDistributor.sendToServer(new EnchantPayload(chosen.get(offer)));
     }
 
     private static void clickIngredient(StationView view) {
-        if (view.menu() != null) view.menu().click(1, 0, ClickType.PICKUP);
+        var access = view.menu();
+        if (access != null) access.click(1, 0, ContainerInput.PICKUP);
     }
 
     private boolean grindstone(StationView view, PenchantmentMenu menu) {
@@ -220,14 +225,14 @@ public final class EnchantingBehavior implements StationBehavior {
         }
 
         @Override
-        public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             var minecraft = Minecraft.getInstance();
             if (minecraft.player == null || !(minecraft.player.containerMenu instanceof PenchantmentMenu menu)) return;
             var font = minecraft.font;
             int y = minecraft.getWindow().getGuiScaledHeight() - 28;
             boolean ready = minecraft.level != null && PenchantmentMenu.hasDisenchanter(minecraft.level, table);
-            graphics.drawString(font, Component.translatable("handsonpenchant.books", menu.getBookCount()), 8, y, 0xFFE7D6FF, true);
-            graphics.drawString(font, Component.translatable(ready ? "handsonpenchant.grindstone.ready" : "handsonpenchant.grindstone.absent"), 8, y + 12, ready ? 0xFF3DFF7A : 0xFFFF3B3B, true);
+            graphics.text(font, Component.translatable("handsonpenchant.books", menu.getBookCount()), 8, y, 0xFFE7D6FF, true);
+            graphics.text(font, Component.translatable(ready ? "handsonpenchant.grindstone.ready" : "handsonpenchant.grindstone.absent"), 8, y + 12, ready ? 0xFF3DFF7A : 0xFFFF3B3B, true);
         }
     }
 }

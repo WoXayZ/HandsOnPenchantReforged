@@ -10,7 +10,7 @@ base {
     archivesName = "${mod_id}-${mod_loader}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets {
     client {
@@ -30,10 +30,14 @@ neoForge {
     version = project.neo_version
 
     runs {
-        client { client() }
+        client {
+            client()
+            gameDirectory = project.file('run-26.1.2')
+        }
         server {
             server()
             programArgument '--nogui'
+            gameDirectory = project.file('run-26.1.2-server')
         }
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
@@ -53,23 +57,23 @@ configurations {
 }
 
 dependencies {
-    compileOnly files("libs/diegesis-neoforge-1.21.1-1.0.0-beta.21.jar")
-    localRuntime files("libs/diegesis-neoforge-1.21.1-1.0.0-beta.21.jar")
+    compileOnly files("libs/diegesis-neoforge-${minecraft_version}-1.0.0-beta.21.jar")
+    localRuntime files("libs/diegesis-neoforge-${minecraft_version}-1.0.0-beta.21.jar")
     // Dev runtime only, so the enchanting table can be tried with Hands-On Vanilla installed.
-    localRuntime files("libs/handson_vanilla-neoforge-1.21.1-1.2.7.jar")
+    localRuntime files("libs/handson_vanilla-neoforge-${minecraft_version}-1.2.7.jar")
 
     compileOnly files("libs/penchant-neoforge-${penchant_version}.jar")
     localRuntime files("libs/penchant-neoforge-${penchant_version}.jar")
 
-    localRuntime("vazkii.patchouli:Patchouli:${patchouli_version}") { transitive = false }
+    localRuntime("vazkii.patchouli:patchouli-neoforge:${patchouli_version}") { transitive = false }
 
     // Dev runtime only. Not a dependency of this mod.
-    localRuntime("mezz.jei:jei-1.21.1-neoforge:${jei_version}")
+    localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = 25
 }
 
 tasks.named('jar') {
