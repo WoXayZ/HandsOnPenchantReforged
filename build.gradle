@@ -73,7 +73,10 @@ def publishLocal = { String group, String artifact, String ver, File jar ->
 
 publishLocal("archives.tater", "penchant-forge", penchant_version.toString(), file("libs/penchant-forge-${penchant_version}.jar"))
 publishLocal("com.pockyl", "diegesis", diegesis_version.toString(), file("libs/diegesis-forge-${minecraft_version}-${diegesis_version}.jar"))
-publishLocal("com.pockyl", "handson-vanilla", handson_vanilla_version.toString(), file("libs/handson_vanilla-forge-${minecraft_version}-${handson_vanilla_version}.jar"))
+def vanillaJar = file("libs/handson_vanilla-forge-${minecraft_version}-${handson_vanilla_version}.jar")
+if (vanillaJar.isFile()) {
+    publishLocal("com.pockyl", "handson-vanilla", handson_vanilla_version.toString(), vanillaJar)
+}
 
 repositories {
     mavenCentral()
@@ -92,7 +95,9 @@ dependencies {
     runtimeOnly fg.deobf("com.pockyl:diegesis:${diegesis_version}")
 
     // Dev runtime only, so the enchanting table can be tried with Hands-On Vanilla installed.
-    runtimeOnly fg.deobf("com.pockyl:handson-vanilla:${handson_vanilla_version}")
+    if (vanillaJar.isFile()) {
+        runtimeOnly fg.deobf("com.pockyl:handson-vanilla:${handson_vanilla_version}")
+    }
 
     runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
