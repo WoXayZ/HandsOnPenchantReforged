@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="handsonpenchant"
-version="1.0"
+version="1.1"
 displayName="Hands-On Penchant Reforged"
 authors="WoXayZ"
 description='''Penchant's enchanting table, worked by hand through Diegesis.'''
@@ -39,6 +39,6 @@ side="CLIENT"
 [[dependencies.handsonpenchant]]
 modId="penchant"
 type="required"
-versionRange="[1.21.1-1.9,)"
+versionRange="[1.21.1-1.10,)"
 ordering="AFTER"
 side="BOTH"

@@ -5,12 +5,12 @@ Penchant's enchanting table, worked by hand. Built on [Diegesis](https://www.cur
 | | |
 |---|---|
 | Mod ID | `handsonpenchant` |
-| Version | 1.0 |
+| Version | 1.1 |
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.253 or newer |
-| Jar | `handsonpenchant-neoforge-1.21.1-1.0.jar` |
+| Jar | `handsonpenchant-neoforge-1.21.1-1.1.jar` |
 
-The client needs Diegesis `1.0.0-beta.21` or newer and Penchant Reforged `1.21.1-1.9` or newer. Penchant also needs Patchouli. The server needs Penchant and Patchouli. It does not need this mod or Diegesis.
+The client needs Diegesis `1.0.0-beta.21` or newer and Penchant Reforged `1.21.1-1.10` or newer. Penchant also needs Patchouli. The server needs Penchant and Patchouli. It does not need this mod or Diegesis.
 
 While Penchant's table rework is on, this station takes the enchanting table, including when Hands-On Vanilla is installed. With the rework off, Hands-On Vanilla keeps its own table.
 
